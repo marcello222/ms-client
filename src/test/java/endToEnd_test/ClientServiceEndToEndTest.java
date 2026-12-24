@@ -53,6 +53,16 @@ public class ClientServiceEndToEndTest {
     }
 
     @Test
+    void testCreateClient_InvalidEmail() throws Exception {
+        clientDto.setEmail("email-invalido");
+
+        mockMvc.perform(post("/clients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(clientDto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void testGetClientById() throws Exception {
         String clientJson = objectMapper.writeValueAsString(clientDto);
 
@@ -103,6 +113,6 @@ public class ClientServiceEndToEndTest {
                 .getResponse()
                 .getContentAsString();
 
-        assertEquals("{O} Cliente não foi encontrado", responseContent);
+        assertEquals("Cliente não foi encontrado", responseContent);
     }
 }

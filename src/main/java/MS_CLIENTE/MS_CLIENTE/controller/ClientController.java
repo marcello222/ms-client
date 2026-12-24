@@ -4,6 +4,7 @@ import MS_CLIENTE.MS_CLIENTE.domain.ClientDto;
 import MS_CLIENTE.MS_CLIENTE.entity.ClientEntity;
 import MS_CLIENTE.MS_CLIENTE.service.ClientService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ public class ClientController {
 
     @PostMapping()
     @Operation(summary = "create a client")
-    public ResponseEntity<ClientEntity> createClient(@RequestBody ClientDto clientDTO) {
+    public ResponseEntity<ClientEntity> createClient(@Valid @RequestBody ClientDto clientDTO) {
         ClientEntity createClient = clientService.createClient(clientDTO);
         return new ResponseEntity<>(createClient, HttpStatus.CREATED);
     }
@@ -48,7 +49,8 @@ public class ClientController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteClient(@PathVariable Long id) {
+    @Operation(summary = "Delete a client by ID")
+    public ResponseEntity<Void> deleteClient(@PathVariable("id") Long id) {
         clientService.deleteClient(id);
         return ResponseEntity.noContent().build();
     }

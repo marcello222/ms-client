@@ -47,6 +47,6 @@ public class GlobalExceptionHandlerTest {
         ResponseEntity<String> response = globalExceptionHandler.handleClientNotFoundException(exception);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertEquals("{O} Cliente não foi encontrado", response.getBody());
+        assertEquals("Cliente não foi encontrado", response.getBody());
     }
 }

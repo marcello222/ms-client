@@ -18,9 +18,9 @@ import java.util.Optional;
 @Service
 public class ClientServiceImpl implements ClientService {
 
-    private ClientRepository clientRepository;
+    private final ClientRepository clientRepository;
 
-    private ClientMapper clientMapper;
+    private final ClientMapper clientMapper;
 
     @Override
     public ClientEntity createClient(ClientDto clientDto) {
@@ -48,7 +48,15 @@ public class ClientServiceImpl implements ClientService {
     public ClientEntity updateClient(Long id, ClientDto clientDto) {
       ClientEntity client = clientRepository.findById(id).orElseThrow(ClientNotFoundException::new);
 
+      if (Objects.nonNull(clientDto.getName()) && !clientDto.getName().isEmpty()) {
+        client.setName(clientDto.getName());
+      }
+
       if (Objects.nonNull(clientDto.getEmail()) && !clientDto.getEmail().isEmpty()) {
+        boolean emailChanged = !clientDto.getEmail().equals(client.getEmail());
+        if (emailChanged && clientRepository.existsByEmail(clientDto.getEmail())) {
+          throw new DataIntegrityViolationException("Email already exists: " + clientDto.getEmail());
+        }
         client.setEmail(clientDto.getEmail());
       }
 

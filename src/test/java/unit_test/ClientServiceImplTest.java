@@ -109,6 +109,26 @@ public class ClientServiceImplTest {
     }
 
     @Test
+    void updateClient_ShouldUpdateName() {
+        when(clientRepository.findById(1L)).thenReturn(Optional.of(clientEntity));
+        clientDto.setName("Novo Nome");
+
+        ClientEntity updatedClient = clientService.updateClient(1L, clientDto);
+
+        assertEquals("Novo Nome", updatedClient.getName());
+    }
+
+    @Test
+    void updateClient_ShouldThrowException_WhenNewEmailBelongsToAnotherClient() {
+        when(clientRepository.findById(1L)).thenReturn(Optional.of(clientEntity));
+        when(clientRepository.existsByEmail("outro@exemplo.com")).thenReturn(true);
+        clientDto.setEmail("outro@exemplo.com");
+
+        assertThrows(DataIntegrityViolationException.class, () -> clientService.updateClient(1L, clientDto));
+        verify(clientRepository, never()).save(any(ClientEntity.class));
+    }
+
+    @Test
     void deleteClient_ShouldDeleteClient_WhenClientExists() {
         when(clientRepository.findById(1L)).thenReturn(Optional.of(clientEntity));
         doNothing().when(clientRepository).delete(clientEntity);
